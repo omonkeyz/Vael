@@ -1,0 +1,19 @@
+# Copy to `vael.toml` (git-ignored) and point it at YOUR files.
+# Every path must be OUTSIDE the repository; the tools refuse otherwise.
+# Environment variables (shown below) take precedence over this file.
+# VAEL_CONFIG selects a different config file.
+
+[paths]
+# Your own dump of the title.     env: VAEL_GAME_DIR
+game_dir = 'D:\vael-data\game'
+
+# Derived data. Default: %LOCALAPPDATA%\vael\cache.   env: VAEL_CACHE_DIR
+# cache_dir = 'D:\vael-data\cache'
+
+# What titles save (persistent local storage), kept apart from the cache.
+# Default: %LOCALAPPDATA%\vael\data.   env: VAEL_DATA_DIR
+# data_dir = 'D:\vael-data\data'
+
+# Other Xbox Series titles used to test platform-level code.
+# env: VAEL_TEST_TITLES (separated by ';')
+test_titles = []

@@ -1,0 +1,38 @@
+# Starts the title with the settings Vael is played with (README.md, "How to run it").
+#   scripts\play.ps1 -Exe <path of your own copy's executable>
+# -Safe         without the newer, faster ways (the first thing to try when something is wrong)
+# -RayTracing   the title's own ray-traced indirect light: lit interiors, about a third slower
+# -Build        target\diag (the default, the build all measurements are of) or target\release
+# -More         other settings: -More @{VAEL_PANEL='0'}
+# Run it from a normal window, not as administrator: the driver then keeps its shader cache elsewhere.
+param(
+    [Parameter(Mandatory)][string]$Exe,
+    [switch]$Safe,
+    [switch]$RayTracing,
+    [ValidateSet('diag', 'release')][string]$Build = 'diag',
+    [hashtable]$More = @{}
+)
+$settings = @{
+    VAEL_TEXTURE_NO_WAIT = '1'; VAEL_RELAY = '2'; VAEL_WIDE_BACK = '1'; VAEL_CARD_REHASH_RUNS = '1'
+    VAEL_JOIN_COPIES = '1'; VAEL_INDIRECT_WINDOW = '1'; VAEL_RELAY_COPY = '1'; VAEL_CARD_STEPS = '2'
+    VAEL_INDIRECT_BATCH = '2'; VAEL_MAP_THREADS = '1'; VAEL_TITLE_PRIORITIES = '0'; VAEL_CARD_AWAKE = '1'
+    VAEL_SHOW_AFTER = '1'; VAEL_AMBIENT = '0.8'; VAEL_D3D12_DRED = 'light'; VAEL_SKIP_PIPELINES = 'none'
+}
+if ($Safe) {
+    $settings.VAEL_UNDER_WIDE = '0'; $settings.VAEL_LAND_ECHO = '0'
+} else {
+    $settings.VAEL_THIN = '1'; $settings.VAEL_JOIN_PARTS = '8'; $settings.VAEL_UPLOAD_AHEAD = '1'
+}
+if ($RayTracing) { $settings.VAEL_BVH_BUILDER = '1' }
+foreach ($k in $More.Keys) { $settings[$k] = $More[$k] }
+
+$vael = Join-Path $PSScriptRoot "..\target\$Build\vael.exe"
+if (-not (Test-Path $vael)) { Write-Host "No $vael. Build it first (README.md)."; return }
+if (-not (Test-Path $Exe)) { Write-Host "No $Exe."; return }
+# (Other settings left over in this window go; where your files are stays.)
+$paths = 'VAEL_CONFIG', 'VAEL_GAME_DIR', 'VAEL_CACHE_DIR', 'VAEL_DATA_DIR'
+Get-ChildItem Env:VAEL_* | Where-Object { $_.Name -notin $paths } | ForEach-Object { Remove-Item "Env:$($_.Name)" }
+foreach ($k in $settings.Keys) { Set-Item "Env:$k" $settings[$k] }
+$Exe = (Resolve-Path $Exe).Path
+Push-Location (Join-Path $PSScriptRoot '..')   # vael.toml is looked for here
+try { & $vael run $Exe --execute } finally { Pop-Location }
