@@ -1,5 +1,5 @@
-param([hashtable]$More = @{}, [switch]$SeriesS, [switch]$Fresh, [string]$Vael = (Join-Path $PSScriptRoot 'target\release\vael.exe'), [string]$Game = (Join-Path $PSScriptRoot 'game\game_scarlett_master.exe'))
-$root = (Join-Path $PSScriptRoot 'vael-data\data\7952987A')
+param([hashtable]$More = @{}, [switch]$SeriesS, [switch]$Fresh, [string]$Vael = (Join-Path $PSScriptRoot 'target\release\vael.exe'), [string]$Game = (Join-Path $PSScriptRoot 'game\game_scarlett_master.exe'), [string]$DataDir = (Join-Path (Split-Path $PSScriptRoot -Parent) 'Vael-data'))
+$root = (Join-Path $DataDir 'data\7952987A')
 $saves = Join-Path $root 'saves'
 $last = Join-Path $root 'saves-last'
 $chapter = Join-Path $root 'saves-chapter1'
@@ -21,15 +21,15 @@ if ($Fresh) {
     Copy-Item -LiteralPath $chapter -Destination $saves -Recurse
 }
 Write-Host ("save at launch: " + (Get-SaveTitle $saves))
-$env:LOCALAPPDATA = (Join-Path $PSScriptRoot 'vael-data\localappdata')
+$env:LOCALAPPDATA = (Join-Path $DataDir 'localappdata')
 $settings = @{
     VAEL_FETCH_CHECK = '1'
     VAEL_WINDOW_MAX = '1920x1080'
     VAEL_BVH_BUILDER = '1'
     VAEL_SHADER_OPT = '127'
-    VAEL_LOG_FILE = (Join-Path $PSScriptRoot ('logs\run-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date)))
+    VAEL_LOG_FILE = (Join-Path $DataDir ('logs\run-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date)))
 }
-New-Item -ItemType Directory -Force (Join-Path $PSScriptRoot 'logs') | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $DataDir 'logs') | Out-Null
 foreach ($k in $More.Keys) { $settings[$k] = $More[$k] }
 & (Join-Path $PSScriptRoot 'scripts\play-vael.ps1') -Exe $Game -Res 1080to1440 -SeriesS:$SeriesS -More $settings -Vael $Vael
 $title = Get-SaveTitle $saves

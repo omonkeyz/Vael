@@ -82,3 +82,6 @@ Thumbs.db
 # What the F1 menu saved
 /vael-settings.txt
 /vael-settings.*.txt
+
+/vael-data/
+/logs/
